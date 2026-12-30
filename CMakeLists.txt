@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+project(inlinecand CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(Fcitx5Core REQUIRED)
+add_library(inlinecand MODULE inlinecand.cpp)
+target_link_libraries(inlinecand Fcitx5::Core)
+install(TARGETS inlinecand DESTINATION "${FCITX_INSTALL_LIBDIR}/fcitx5")
+install(FILES inlinecand.conf DESTINATION "${FCITX_INSTALL_PKGDATADIR}/addon")

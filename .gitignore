@@ -1,0 +1,4 @@
+build/
+pkg/
+src/
+fcitx5-inlinecand-*.pkg.tar.zst

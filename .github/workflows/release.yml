@@ -1,0 +1,37 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Install dependencies
+        run: pacman -Syu --noconfirm cmake fcitx5 git github-cli
+
+      - uses: actions/checkout@v7
+
+      - name: Build package
+        run: |
+          # v0.1.0 -> 0.1.0
+          sed -i "s/^pkgver=.*/pkgver=${GITHUB_REF_NAME#v}/" PKGBUILD
+          # makepkg 不允许以 root 运行
+          useradd -m builder
+          chown -R builder .
+          su builder -c 'makepkg'
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum *.pkg.tar.zst > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" *.pkg.tar.zst SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes --verify-tag
